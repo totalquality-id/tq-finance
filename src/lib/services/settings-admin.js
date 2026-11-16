@@ -1,7 +1,7 @@
 import { prisma } from '../prisma.js';
 import { actorName, audit } from '../audit.js';
 import { ASSETS_KEY, SETTING_DEFAULTS, SETTING_KEYS, sequenceKey } from '../settings-defaults.js';
-import { invoiceAssets } from '../settings.js';
+import { invoiceAssets, invoiceAssetsChanged } from '../settings.js';
 import { ensure, InputError, int, number, object } from '../validation.js';
 
 const SERIES_KEYS = { 'invoice.seriesTQ': 'TQ', 'invoice.seriesOPS': 'OPS' };
@@ -59,7 +59,7 @@ export const getAssets = () => invoiceAssets();
 export async function saveAssets(user, body) {
   requireManager(user);
   object(body, ['stamp', 'signature']);
-  const current = await invoiceAssets();
+  const current = await invoiceAssets(prisma, { fresh: true });
   const next = { ...current };
   for (const k of ['stamp', 'signature']) {
     if (body[k] === undefined) continue;
@@ -71,7 +71,7 @@ export async function saveAssets(user, body) {
     await tx.setting.upsert({ where: { key: ASSETS_KEY }, create: { key: ASSETS_KEY, value: next, updatedBy: actorName(user) }, update: { value: next, updatedBy: actorName(user) } });
     await audit(tx, user, { action: 'UPDATE', module: 'settings', recordId: ASSETS_KEY, note: 'Ubah stempel / tanda tangan' });
     return { stamp: Boolean(next.stamp), signature: Boolean(next.signature) };
-  });
+  }).then((r) => { invoiceAssetsChanged(); return r; });
 }
 
 // ─── Audit log ───────────────────────────────────────────────────────────────

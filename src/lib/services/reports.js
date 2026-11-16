@@ -59,7 +59,7 @@ export async function invoiceRecap(f) {
 // ─── Umur piutang ────────────────────────────────────────────────────────────
 export async function aging(f = {}) {
   const asOf = f.to ? date(f.to) : today();
-  const docs = await prisma.invoice.findMany({ where: { status: { in: ['UNPAID', 'PARTIAL'] }, date: { lte: asOf }, ...(f.series ? { series: String(f.series) } : {}) }, include: { client: { select: { id: true, name: true, code: true } } }, orderBy: { dueDate: 'asc' } });
+  const docs = await prisma.invoice.findMany({ where: { status: { in: ['UNPAID', 'PARTIAL'] }, date: { lte: asOf }, ...(f.series ? { series: String(f.series) } : {}) }, select: { id: true, number: true, series: true, date: true, dueDate: true, total: true, paid: true, client: { select: { id: true, name: true } } }, orderBy: { dueDate: 'asc' } });
   const empty = () => Object.fromEntries(AGING_BUCKETS.map(([k]) => [k, 0]));
   const parties = {};
   const totals = { ...empty(), total: 0 };
@@ -80,7 +80,7 @@ export async function contractAchievement(f) {
   const year = yearOf(f);
   const [{ 'targets.department': targets }, contracts] = await Promise.all([
     getSettings(['targets.department']),
-    prisma.project.findMany({ where: { fiscalYear: year }, include: { client: { select: { name: true } } }, orderBy: [{ contractDate: 'asc' }, { client: { name: 'asc' } }] }),
+    prisma.project.findMany({ where: { fiscalYear: year }, select: { id: true, code: true, name: true, standard: true, department: true, presenters: true, contractDate: true, contractValue: true, status: true, description: true, client: { select: { name: true } } }, orderBy: [{ contractDate: 'asc' }, { client: { name: 'asc' } }] }),
   ]);
   const counted = contracts.filter((c) => !OMZET_EXCLUDED.includes(c.status));
   const depts = DEPARTMENTS.map((d) => {

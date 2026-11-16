@@ -18,3 +18,18 @@ export async function notify(db, userIds, { type, title, body, link = null, seve
 export async function notifyRoles(db, roles, payload) {
   return notify(db, await recipients(db, roles), payload);
 }
+
+/**
+ * Banyak notifikasi untuk satu kelompok peran: penerima dibaca sekali, semua baris disimpan
+ * dalam satu perintah (dedupeKey + skipDuplicates mencegah pengingat ganda).
+ */
+export async function notifyRolesMany(db, roles, payloads) {
+  const ids = await recipients(db, roles);
+  if (!ids.length || !payloads.length) return 0;
+  const res = await db.notification.createMany({
+    data: payloads.flatMap(({ type, title, body, link = null, severity = 'INFO', dedupeKey, dueDate = null }) =>
+      ids.map((userId) => ({ userId, type, title, body, link, severity, dedupeKey, dueDate }))),
+    skipDuplicates: true,
+  });
+  return res.count;
+}

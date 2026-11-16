@@ -23,6 +23,26 @@ const INCLUDE = {
   milestone: { select: { id: true, name: true } },
 };
 
+// Daftar invoice: nama Copart saja (detail lengkap Copart hanya untuk cetak lewat getInvoice).
+const LIST_INCLUDE = { ...INCLUDE, client: { select: { id: true, name: true } } };
+
+/**
+ * Invoice terbuka yang sudah dikirim dan waktunya di-follow up, dibaca ringkas (tanpa item,
+ * pembayaran, riwayat lengkap) untuk dashboard, pengingat, dan filter Follow up.
+ */
+export async function followUpCandidates(where = {}, followUpDays, now = today()) {
+  const rows = await prisma.invoice.findMany({
+    where: { ...where, status: { in: OPEN }, sentAt: { not: null } },
+    orderBy: [{ dueDate: 'asc' }],
+    select: {
+      id: true, number: true, status: true, sentAt: true, total: true, paid: true, dueDate: true,
+      client: { select: { name: true } },
+      followUps: { orderBy: { date: 'desc' }, take: 1, select: { date: true, promiseDate: true } },
+    },
+  });
+  return rows.map((r) => ({ ...r, ...billingState(r, followUpDays, now) })).filter((r) => r.state === 'FOLLOW_UP');
+}
+
 /** Status penagihan turunan untuk tampilan: belum dikirim / terkirim / perlu follow up. */
 function billingState(inv, followUpDays, now = today()) {
   if (!OPEN.includes(inv.status)) return { state: null, nextFollowUpAt: null };
@@ -50,13 +70,17 @@ export async function listInvoices(f = {}, { skip = 0, take = 50 } = {}) {
   const { 'reminder.thresholds': th } = await getSettings(['reminder.thresholds']);
   let rows, total;
   if (f.status === 'FOLLOW_UP') {
-    // Disaring setelah dihitung karena bergantung pada riwayat follow up.
-    const all = await prisma.invoice.findMany({ where: { ...where, status: { in: OPEN }, sentAt: { not: null } }, orderBy: [{ dueDate: 'asc' }], include: INCLUDE });
-    const due = all.map((r) => ({ ...r, ...billingState(r, th.followUpDays, now) })).filter((r) => r.state === 'FOLLOW_UP');
-    rows = due.slice(skip, skip + take); total = due.length;
+    // Disaring setelah dihitung (bergantung riwayat follow up): kandidat dibaca ringkas,
+    // baris lengkap hanya untuk halaman yang ditampilkan.
+    const due = await followUpCandidates(where, th.followUpDays, now);
+    const pageIds = due.slice(skip, skip + take).map((r) => r.id);
+    const full = await prisma.invoice.findMany({ where: { id: { in: pageIds } }, include: LIST_INCLUDE });
+    const byId = Object.fromEntries(full.map((r) => [r.id, r]));
+    rows = pageIds.map((id) => byId[id]).filter(Boolean).map((r) => ({ ...r, ...billingState(r, th.followUpDays, now) }));
+    total = due.length;
   } else {
     [rows, total] = await Promise.all([
-      prisma.invoice.findMany({ where, skip, take, orderBy: [{ date: 'desc' }, { seq: 'desc' }], include: INCLUDE }),
+      prisma.invoice.findMany({ where, skip, take, orderBy: [{ date: 'desc' }, { seq: 'desc' }], include: LIST_INCLUDE }),
       prisma.invoice.count({ where }),
     ]);
     rows = rows.map((r) => ({ ...r, ...billingState(r, th.followUpDays, now) }));

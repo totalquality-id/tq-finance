@@ -30,7 +30,27 @@ function createPrismaClient() {
     adapter,
     omit: { user: { password: true } },
     log: process.env.NODE_ENV === 'development' ? ['error', 'warn'] : ['error'],
-  }).$extends({ query: { async $allOperations({ args, query }) { return serialize(await query(args)); } } });
+  }).$extends({
+    query: {
+      async $allOperations({ model, operation, args, query }) {
+        const result = serialize(await query(args));
+        if (meter) measure(model, operation, result);
+        return result;
+      },
+    },
+  });
+}
+
+// Alat ukur egress (opsional): DB_EGRESS_LOG=1 menjumlah ukuran hasil query per model.operasi
+// di globalThis.__dbEgress; DB_EGRESS_LOG=print juga mencetak tiap query ke log server. Tidak aktif di produksi kecuali variabelnya diisi.
+const meter = process.env.DB_EGRESS_LOG ? (globalForPrisma.__dbEgress ??= { total: 0, ops: {} }) : null;
+function measure(model, operation, result) {
+  let n = 0;
+  try { n = JSON.stringify(result ?? null, (_, v) => (typeof v === 'bigint' ? Number(v) : v)).length; } catch { /* abaikan */ }
+  const key = `${model ?? 'raw'}.${operation}`;
+  meter.total += n;
+  meter.ops[key] = (meter.ops[key] ?? 0) + n;
+  if (process.env.DB_EGRESS_LOG === 'print') console.log(`[db] ${key} ${n} B`);
 }
 
 // Klien dibuat saat pertama dipakai (bukan saat modul diimpor) agar build Next.js

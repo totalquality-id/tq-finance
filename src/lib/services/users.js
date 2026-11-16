@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { prisma } from '../prisma.js';
 import { ROLES } from '../access.js';
 import { audit, diff } from '../audit.js';
+import { forgetSessionUser } from '../session-user.js';
 import { bool, choice, ensure, object, text } from '../validation.js';
 
 const FIELDS = ['name', 'email', 'password', 'role', 'isActive'];
@@ -51,7 +52,7 @@ export async function updateUser(id, body, actor) {
     const d = diff(before, { ...data, password: data.password ? '[diubah]' : undefined });
     await audit(tx, actor, { action: 'UPDATE', module: 'users', recordId: id, before: d.before, after: d.after });
     return user;
-  });
+  }).finally(() => forgetSessionUser(id));
 }
 
 // Reset akses: kata sandi sementara ditampilkan sekali kepada Manajer Keuangan.
@@ -61,6 +62,7 @@ export async function resetPassword(id, actor) {
     await tx.user.update({ where: { id }, data: { password: await bcrypt.hash(temp, 12), sessionVersion: { increment: 1 } } });
     await audit(tx, actor, { action: 'UPDATE', module: 'users', recordId: id, note: 'Reset kata sandi' });
   });
+  forgetSessionUser(id);
   return { temporaryPassword: temp };
 }
 
@@ -73,5 +75,6 @@ export async function changeOwnPassword(user, body) {
     await tx.user.update({ where: { id: user.id }, data: { password: await bcrypt.hash(next, 12), sessionVersion: { increment: 1 } } });
     await audit(tx, user, { action: 'UPDATE', module: 'account', recordId: user.id, note: 'Ganti kata sandi sendiri' });
   });
+  forgetSessionUser(user.id);
   return { ok: true };
 }

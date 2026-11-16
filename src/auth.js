@@ -15,7 +15,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     async jwt({ token, user }) {
       const id = user?.id ?? token.id;
       if (!id) return null;
-      const current = await loadSessionUser(prisma, id);
+      const current = await loadSessionUser(prisma, id, { fresh: Boolean(user) });
       if (!validSession(user ? { sessionVersion: user.sessionVersion } : token, current)) return null;
       return { ...token, id: current.id, name: current.name, email: current.email, role: current.role, sessionVersion: current.sessionVersion };
     },
