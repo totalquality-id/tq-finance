@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { DataTable, FilterBar, Modal, Pager } from '@/components/ui';
 
 const MODULES = ['invoices', 'projects', 'contacts', 'reports', 'settings', 'users', 'account'];
-const ACTIONS = ['CREATE', 'UPDATE', 'DELETE', 'VOID', 'SEND', 'FOLLOW_UP', 'PAYMENT', 'EXPORT'];
+const ACTIONS = ['CREATE', 'UPDATE', 'RENUMBER', 'DELETE', 'VOID', 'SEND', 'FOLLOW_UP', 'PAYMENT', 'EXPORT'];
 
 export default function AuditClient({ data, page }) {
   const [detail, setDetail] = useState(null);

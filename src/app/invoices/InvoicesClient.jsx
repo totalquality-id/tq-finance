@@ -3,12 +3,12 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Plus, Edit, Ban, HandCoins, Printer, Trash2, Send, PhoneCall, Download, Stamp } from 'lucide-react';
+import { Plus, Edit, Ban, HandCoins, Printer, Trash2, Send, PhoneCall, Download, Stamp, Hash } from 'lucide-react';
 import { Badge, Card, DataTable, FilterBar, FormFields, Modal, Pager, Stat, useSubmit } from '@/components/ui';
 import { useDialog } from '@/components/DialogProvider';
 import { ItemsEditor, TotalsBox, blankItem, num, r2 } from '@/components/finance';
 import { addDays, formatDate, iso, todayIso } from '@/lib/dates';
-import { KINDS, meteraiRequired } from '@/lib/domain/billing';
+import { KINDS, formatInvoiceNumber, meteraiRequired, suggestShortCode } from '@/lib/domain/billing';
 import { termKind } from '@/lib/domain/programs';
 import { idr, labelOf } from '@/lib/labels';
 
@@ -31,7 +31,7 @@ function SeriesPicker({ value, onChange, disabled }) {
   );
 }
 
-export default function InvoicesClient({ data, page, clients, projects, doc, banks, canEdit }) {
+export default function InvoicesClient({ data, page, clients, projects, doc, banks, nextSeq, canEdit }) {
   const params = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -45,13 +45,19 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
   const [send, setSend] = useState(null);
   const [fu, setFu] = useState(null);
   const [mtr, setMtr] = useState(null);
+  const [renum, setRenum] = useState(null);
   const detail = data.rows.find((r) => r.id === detailId);
+  // Pratinjau nomor baku INV-COP/NO/MM/YY dari Copart, no. urut, dan tanggal.
+  const numberOf = (clientId, seq, date) => {
+    const c = clients.find((x) => x.id === clientId);
+    return c && Number(seq) > 0 && date ? formatInvoiceNumber(c.shortCode || suggestShortCode(c.name), Number(seq), date) : null;
+  };
   const due = (from, clientId) => iso(addDays(new Date(from), clients.find((c) => c.id === clientId)?.paymentTermDays ?? doc.defaultDueDays));
 
   const openNew = (preset = {}) => {
     setItems(preset.items ?? [blankItem()]);
     setTaxMode('PPN_INCLUDED');
-    setForm({ series: 'TQ', docType: 'INVOICE', kind: 'TERMIN', layout: 'JASA', clientId: '', projectId: '', milestoneId: '', date: todayIso(), dueDate: iso(addDays(new Date(todayIso()), doc.defaultDueDays)), attn: '', reference: '', subject: '', taxInvoiceNo: '', notes: '', internalNote: '', seq: '', meterai: false, ...preset });
+    setForm({ series: 'TQ', docType: 'INVOICE', kind: 'TERMIN', layout: 'JASA', clientId: '', projectId: '', milestoneId: '', date: todayIso(), dueDate: iso(addDays(new Date(todayIso()), doc.defaultDueDays)), attn: '', reference: '', subject: '', taxInvoiceNo: '', notes: '', internalNote: '', seq: String(nextSeq[preset.series ?? 'TQ']), meterai: false, ...preset });
   };
   const termItem = (p, m) => [{ description: `Jasa ${p.standard ?? p.name} — ${m.name}`, detail: `Termin ${m.sequence}/${p._count.milestones}`, amount: Number(m.amount) }];
   const termPreset = (p, m) => ({ kind: termKind(m.name, m.sequence - 1, p._count.milestones), subject: '' });
@@ -74,8 +80,10 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
     setForm({ id: r.id, number: r.number, series: r.series, docType: r.docType, kind: r.kind, layout: r.layout, clientId: r.clientId, projectId: r.projectId ?? '', milestoneId: '', date: iso(r.date), dueDate: iso(r.dueDate), attn: r.attn ?? '', reference: r.reference ?? '', subject: r.subject ?? '', taxInvoiceNo: r.taxInvoiceNo ?? '', notes: r.notes ?? '', internalNote: r.internalNote ?? '', seq: '', meterai: r.meterai });
   };
 
-  const setValues = (fn) => setForm((s) => {
-    const n = typeof fn === 'function' ? fn(s) : fn;
+  // No. urut ikut usulan seri baru selama pengguna belum mengubahnya sendiri.
+  const followSeq = (s, n) => (!n.id && n.series !== s.series && (n.seq === '' || Number(n.seq) === nextSeq[s.series]) ? { ...n, seq: String(nextSeq[n.series]) } : n);
+  const setValues = (fn) => setForm((s) => followSeq(s, derive(s, typeof fn === 'function' ? fn(s) : fn)));
+  const derive = (s, n) => {
     if (n.clientId !== s.clientId) {
       const c = clients.find((x) => x.id === n.clientId);
       return { ...n, projectId: '', milestoneId: '', attn: s.attn || c?.pic || '', dueDate: due(n.date, n.clientId) };
@@ -92,7 +100,7 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
     if (n.kind !== s.kind && ['AKOMODASI', 'TRANSPORTASI', 'KONSUMSI'].includes(n.kind)) return { ...n, series: 'OPS', layout: n.kind === 'TRANSPORTASI' ? 'TIKET' : 'JASA' };
     if (n.date !== s.date) return { ...n, dueDate: due(n.date, n.clientId) };
     return n;
-  });
+  };
 
   const save = async (e) => {
     e.preventDefault();
@@ -113,6 +121,7 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
     const { invoiceId, number: _n, ...body } = pay;
     if (await submit(`/api/invoices/${invoiceId}/payments`, { body: { ...body, amount: num(body.amount), pph23: num(body.pph23), bankFee: num(body.bankFee) } })) setPay(null);
   };
+  const saveRenum = async (e) => { e.preventDefault(); const { invoiceId, seq, reason } = renum; if (await submit(`/api/invoices/${invoiceId}/number`, { method: 'PUT', body: { seq, reason } })) { setRenum(null); setDetailId(invoiceId); } };
   const saveMeterai = async (e) => { e.preventDefault(); const { invoiceId, ...body } = mtr; if (await submit(`/api/invoices/${invoiceId}/meterai`, { method: 'PUT', body })) setMtr(null); };
   const saveSend = async (e) => { e.preventDefault(); const { invoiceId, ...body } = send; if (await submit(`/api/invoices/${invoiceId}/send`, { body })) setSend(null); };
   const saveFu = async (e) => { e.preventDefault(); const { invoiceId, ...body } = fu; if (await submit(`/api/invoices/${invoiceId}/follow-ups`, { body })) setFu(null); };
@@ -219,6 +228,7 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
                 <>
                   {detail.payments.length === 0 && <button className="btn btn-danger-outline btn-sm" onClick={() => voidIt(detail)}><Ban size={15} /> Batalkan</button>}
                   {detail.payments.length === 0 && <button className="btn btn-outline btn-sm" onClick={() => { const r = detail; setDetailId(null); openEdit(r); }}><Edit size={15} /> Edit</button>}
+                  {detail.payments.length === 0 && <button className="btn btn-outline btn-sm" onClick={() => { const r = detail; setDetailId(null); setRenum({ invoiceId: r.id, number: r.number, clientId: r.clientId, date: iso(r.date), seq: String(r.seq ?? nextSeq[r.series]), reason: '' }); }}><Hash size={15} /> Ubah nomor</button>}
                   <button className="btn btn-outline btn-sm" onClick={() => setMtr({ invoiceId: detail.id, number: detail.number, meterai: detail.meterai || meteraiRequired(detail.docType, detail.total), meteraiSn: detail.meteraiSn ?? '' })}><Stamp size={15} /> e-Meterai</button>
                   {detail.status !== 'PAID' && <button className="btn btn-outline btn-sm" onClick={() => setSend({ invoiceId: detail.id, sentAt: iso(detail.sentAt) ?? todayIso(), sentVia: detail.sentVia ?? 'EKSPEDISI', sentNote: detail.sentNote ?? '' })}><Send size={15} /> {detail.sentAt ? 'Ubah pengiriman' : 'Tandai terkirim'}</button>}
                   {detail.status !== 'PAID' && detail.sentAt && <button className="btn btn-outline btn-sm" onClick={() => setFu({ invoiceId: detail.id, date: todayIso(), channel: 'TELEPON', note: '', promiseDate: '' })}><PhoneCall size={15} /> Catat follow up</button>}
@@ -227,6 +237,19 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
               )}
             </div>
           </div>
+        )}
+      </Modal>
+
+      <Modal open={Boolean(renum)} onClose={() => setRenum(null)} title={`Ubah nomor ${renum?.number ?? ''}`}>
+        {renum && (
+          <form onSubmit={saveRenum}>
+            <FormFields values={renum} setValues={setRenum} fields={[
+              { name: 'seq', label: 'No. urut baru', type: 'number', min: 1, required: true },
+              { name: 'reason', label: 'Alasan', required: true },
+            ]} />
+            {numberOf(renum.clientId, renum.seq, renum.date) && <div className="muted">Menjadi {numberOf(renum.clientId, renum.seq, renum.date)}</div>}
+            <div className="modal-footer" style={{ padding: '16px 0 0' }}><button type="button" className="btn btn-ghost" onClick={() => setRenum(null)}>Batal</button><button className="btn btn-primary" disabled={busy}>Simpan</button></div>
+          </form>
         )}
       </Modal>
 
@@ -287,10 +310,10 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
         )}
       </Modal>
 
-      <Modal open={Boolean(form)} onClose={() => setForm(null)} title={form?.id ? `Edit ${form.number}` : 'Buat invoice'} size="modal-xl">
+      <Modal open={Boolean(form)} onClose={() => setForm(null)} title={form?.id ? `Edit ${form.number}` : `Buat ${numberOf(form?.clientId, form?.seq, form?.date) ?? 'invoice'}`} size="modal-xl">
         {form && (
           <form onSubmit={save} className="stack">
-            <SeriesPicker value={form.series} disabled={Boolean(form.id)} onChange={(v) => setForm({ ...form, series: v })} />
+            <SeriesPicker value={form.series} disabled={Boolean(form.id)} onChange={(v) => setValues((s) => ({ ...s, series: v }))} />
             <FormFields values={form} setValues={setValues} columns={3} fields={[
               { name: 'clientId', label: 'Copart', type: 'select', options: clients.map((c) => [c.id, c.name]), required: true },
               { name: 'kind', label: 'Jenis', type: 'select', options: KINDS, noEmpty: true },
@@ -298,6 +321,7 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
               { name: 'projectId', label: 'Kontrak', type: 'select', options: clientProjects.map((p) => [p.id, p.standard ?? p.name]) },
               ...(form.id ? [] : [{ name: 'milestoneId', label: 'Termin', type: 'select', options: milestones.map((m) => [m.id, `${m.name} · ${idr(m.amount)}`]), hidden: (v) => !v.projectId }]),
               { name: 'attn', label: 'Attn.' },
+              ...(form.id ? [] : [{ name: 'seq', label: 'No. urut', type: 'number', min: 1, required: true, placeholder: String(nextSeq[form.series]) }]),
               { name: 'date', label: 'Tanggal', type: 'date', required: true },
               { name: 'dueDate', label: 'Jatuh tempo', type: 'date', required: true },
               { name: 'reference', label: 'No. PO / SPK' },
@@ -305,7 +329,6 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
               { name: 'subject', label: 'Judul rincian', placeholder: 'mis. Biaya Transportasi — Audit' },
               { name: 'taxInvoiceNo', label: 'No. faktur pajak', hidden: (v) => v.series !== 'TQ' },
               { name: 'meterai', label: 'Pakai e-Meterai', type: 'checkbox' },
-              ...(form.id ? [] : [{ name: 'seq', label: 'Nomor urut (kosongkan = otomatis)', type: 'number', min: 1 }]),
             ]} />
             <ItemsEditor items={items} setItems={setItems} layout={form.layout} />
             <div className="grid-2" style={{ alignItems: 'start' }}>

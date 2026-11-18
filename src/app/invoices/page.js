@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { query, requirePage } from '@/lib/page';
 import { getSettings } from '@/lib/settings';
 import { contactOptions } from '@/lib/services/contacts';
-import { listInvoices } from '@/lib/services/invoices';
+import { listInvoices, suggestedSeqs } from '@/lib/services/invoices';
 import InvoicesClient from './InvoicesClient';
 
 export const metadata = { title: 'Invoice' };
@@ -12,7 +12,7 @@ export const metadata = { title: 'Invoice' };
 export default async function InvoicesPage({ searchParams }) {
   const user = await requirePage('/invoices');
   const q = await query(searchParams);
-  const [data, clients, projects, settings] = await Promise.all([
+  const [data, clients, projects, settings, nextSeq] = await Promise.all([
     listInvoices(q, q),
     contactOptions(),
     prisma.project.findMany({
@@ -21,13 +21,14 @@ export default async function InvoicesPage({ searchParams }) {
       orderBy: { code: 'desc' },
     }),
     getSettings(['invoice.document', 'invoice.seriesTQ', 'invoice.seriesOPS', 'reminder.thresholds']),
+    suggestedSeqs(),
   ]);
   const bank = (s) => [s.bankName, s.bankAccount].filter(Boolean).join(' · ') || 'Rekening belum diatur';
   return (
     <AppLayout title="Invoice" user={user}>
       <InvoicesClient data={data} page={q.page} clients={clients} projects={projects}
         doc={settings['invoice.document']} banks={{ TQ: bank(settings['invoice.seriesTQ']), OPS: bank(settings['invoice.seriesOPS']) }}
-        canEdit={canWrite(user.role, 'invoices')} />
+        nextSeq={nextSeq} canEdit={canWrite(user.role, 'invoices')} />
     </AppLayout>
   );
 }

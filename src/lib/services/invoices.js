@@ -9,7 +9,7 @@ import {
 import { labelOf } from '../labels.js';
 import { getSettings } from '../settings.js';
 import { seriesKey, sequenceKey } from '../settings-defaults.js';
-import { array, bool, choice, date, ensure, id as idOf, int, number, object, optionalDate, optionalId, text } from '../validation.js';
+import { InputError, array, bool, choice, date, ensure, id as idOf, int, number, object, optionalDate, optionalId, text } from '../validation.js';
 import { searchOr } from './common.js';
 
 export const INVOICE_STATUSES = ['UNPAID', 'PARTIAL', 'PAID', 'VOID'];
@@ -140,22 +140,40 @@ async function parse(db, body) {
   return { v, calc, shortCode: client.shortCode || suggestShortCode(client.name), clientName: client.name };
 }
 
-/** Ambil nomor urut berikutnya; mulai dari "Nomor berikutnya" di Pengaturan bila belum pernah dipakai. */
-async function takeSeq(tx, series, manual) {
+/**
+ * Usulan no. urut per seri: lanjutan dari nomor terbesar yang pernah dipakai, atau
+ * "Nomor berikutnya" di Pengaturan bila seri belum pernah dipakai. Hanya usulan — pengguna bebas mengubahnya.
+ */
+export async function suggestedSeqs(db = prisma) {
+  const [counters, used] = await Promise.all([
+    db.sequence.findMany({ where: { key: { in: SERIES.map(sequenceKey) } } }),
+    db.invoice.groupBy({ by: ['series'], _max: { seq: true } }),
+  ]);
+  const counter = (s) => counters.find((c) => c.key === sequenceKey(s))?.value;
+  const missing = SERIES.filter((s) => counter(s) === undefined);
+  const cfg = missing.length ? await getSettings(missing.map(seriesKey), db) : {};
+  return Object.fromEntries(SERIES.map((s) => {
+    const last = counter(s) ?? Math.max(0, (Number(cfg[seriesKey(s)]?.nextNumber) || 1) - 1);
+    return [s, Math.max(last, used.find((u) => u.series === s)?._max.seq ?? 0) + 1];
+  }));
+}
+
+/** Pakai no. urut pilihan pengguna: tolak bila sudah dipakai, dan majukan penghitung agar usulan berikutnya melewatinya. */
+async function claimSeq(tx, series, seq) {
+  const taken = await tx.invoice.findUnique({ where: { series_seq: { series, seq } }, select: { number: true } });
+  if (taken) {
+    const next = (await suggestedSeqs(tx))[series];
+    throw new InputError(`No. urut ${seq} pada ${labelOf(series)} sudah dipakai ${taken.number}. Nomor tersedia berikutnya: ${next}.`, 409);
+  }
   const key = sequenceKey(series);
-  if (manual) {
-    const row = await tx.sequence.findUnique({ where: { key } });
-    if (!row || row.value < manual) await tx.sequence.upsert({ where: { key }, create: { key, value: manual }, update: { value: manual } });
-    return manual;
-  }
-  const existing = await tx.sequence.findUnique({ where: { key } });
-  if (!existing) {
+  const row = await tx.sequence.findUnique({ where: { key } });
+  if (row && row.value >= seq) return;
+  let value = seq;
+  if (!row) {
     const { [seriesKey(series)]: cfg } = await getSettings([seriesKey(series)], tx);
-    const start = Math.max(1, Number(cfg.nextNumber) || 1);
-    await tx.sequence.create({ data: { key, value: start } });
-    return start;
+    value = Math.max(seq, (Number(cfg.nextNumber) || 1) - 1);
   }
-  return (await tx.sequence.update({ where: { key }, data: { value: { increment: 1 } } })).value;
+  await tx.sequence.upsert({ where: { key }, create: { key, value }, update: { value } });
 }
 
 const docData = ({ v, calc }) => ({
@@ -173,8 +191,9 @@ export async function createInvoice(user, body) {
       ensure(m && m.projectId === p.v.projectId, 'Termin tidak sesuai kontrak.');
       ensure(!m.invoiceId, 'Termin ini sudah diinvoice.');
     }
-    const seq = await takeSeq(tx, p.v.series, p.v.seq);
-    ensure(!(await tx.invoice.findUnique({ where: { series_seq: { series: p.v.series, seq } } })), `Nomor ${seq} pada ${labelOf(p.v.series)} sudah dipakai.`);
+    // No. urut diisi pengguna (formulir mengusulkan nomor berikutnya); kosong = pakai usulan.
+    const seq = p.v.seq ?? (await suggestedSeqs(tx))[p.v.series];
+    await claimSeq(tx, p.v.series, seq);
     const number = formatInvoiceNumber(p.shortCode, seq, p.v.date);
     const row = await tx.invoice.create({ data: { ...docData(p), number, seq, createdBy: user.id, creatorName: actorName(user) } });
     if (p.v.milestoneId) await tx.projectMilestone.update({ where: { id: p.v.milestoneId }, data: { invoiceId: row.id } });
@@ -195,6 +214,31 @@ export async function updateInvoice(user, id, body) {
     const row = await tx.invoice.update({ where: { id }, data: { ...docData(p), number } });
     if (before.milestone && before.projectId !== p.v.projectId) await tx.projectMilestone.update({ where: { id: before.milestone.id }, data: { invoiceId: null } });
     await audit(tx, user, { action: 'UPDATE', module: 'invoices', recordId: id, before: { number: before.number, total: before.total }, after: { number, total: p.calc.total } });
+    return row;
+  });
+}
+
+/**
+ * Ubah no. urut invoice yang sudah terbit. Aturan: belum dibatalkan, belum ada pembayaran
+ * (bukti potong & rekonsiliasi merujuk nomor lama), belum bermeterai (e-Meterai terikat pada
+ * dokumen bernomor lama), nomor baru belum dipakai di seri yang sama, dan wajib beralasan
+ * agar tercatat di audit log (nomor lama → baru).
+ */
+export async function renumberInvoice(user, id, body) {
+  object(body, ['seq', 'reason']);
+  const seq = int(body.seq, 'No. urut', 1, 999999);
+  const reason = text(body.reason, 'Alasan perubahan', 300);
+  const inv = await prisma.invoice.findUnique({ where: { id }, include: { client: { select: { name: true, shortCode: true } }, _count: { select: { payments: true } } } });
+  ensure(inv, 'Invoice tidak ditemukan.', 404);
+  ensure(inv.status !== 'VOID', 'Invoice sudah dibatalkan.', 409);
+  ensure(!inv._count.payments, 'Invoice sudah memiliki pembayaran; nomor tidak dapat diubah.', 409);
+  ensure(!inv.meteraiSn, 'Hapus no. seri e-Meterai terlebih dahulu; meterai terikat pada dokumen bernomor lama.', 409);
+  ensure(seq !== inv.seq, 'No. urut sama dengan sebelumnya.');
+  const number = formatInvoiceNumber(inv.client.shortCode || suggestShortCode(inv.client.name), seq, inv.date);
+  return prisma.$transaction(async (tx) => {
+    await claimSeq(tx, inv.series, seq);
+    const row = await tx.invoice.update({ where: { id }, data: { seq, number } });
+    await audit(tx, user, { action: 'RENUMBER', module: 'invoices', recordId: id, before: { number: inv.number, seq: inv.seq }, after: { number, seq }, note: reason });
     return row;
   });
 }
