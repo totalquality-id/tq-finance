@@ -34,19 +34,14 @@ export default async function PrintInvoicePage({ params }) {
       <PrintToolbar number={inv.number} voided={inv.status === 'VOID'} meterai={meterai && !inv.meteraiSn} />
       <article className={`sheet ${tq ? 'sheet-tq' : 'sheet-ops'}`}>
         {inv.status === 'VOID' && <div className="sheet-void">DIBATALKAN</div>}
+        {/* Seri ON: kop hanya logo, tanpa judul (jenis dokumen ada di baris Perihal). */}
         {tq ? (
           <header className="kop">
             <img src="/brand/tq-logo-full.png" alt="Total Quality" className="kop-logo" />
-            <div className="kop-company">
-              <strong>{company.name}</strong>
-              <div>{company.address}</div>
-              <div>{[company.phone, company.email].filter(Boolean).join(' · ')}</div>
-              {company.npwp && <div>NPWP {company.npwp}</div>}
-            </div>
           </header>
-        ) : null}
-
-        <h1 className="sheet-title">{title}</h1>
+        ) : (
+          <h1 className="sheet-title">{title}</h1>
+        )}
 
         <section className="sheet-parties">
           <div>
