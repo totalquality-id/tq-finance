@@ -1627,11 +1627,15 @@ details.card[open] > summary::after { transform: rotate(-135deg) translateY(-3px
 .kop-footer { position: absolute; left: 0; right: 0; bottom: 0; }
 .kop-footer img { display: block; width: 100%; height: auto; }
 .sheet-void { position: absolute; top: 40%; left: 0; right: 0; text-align: center; font-size: 54pt; font-weight: 700; color: rgba(200, 30, 30, 0.14); transform: rotate(-24deg); pointer-events: none; }
-@page invoice { size: A4; margin: 0; }
+/* @page A4 tanpa margin dipasang di halaman cetak sendiri (print/page.js).
+   Saat dicetak lembar tidak dipatok 297mm: selisih pembulatan sekecil apa pun
+   atau kertas Letter membuat halaman kedua kosong. Pita footer menempel di dasar
+   kertas lewat position: fixed (terulang bila invoice lebih dari satu halaman). */
 @media print {
-  .sheet { page: invoice; }
-  .print-root { padding: 0; background: #fff; }
-  .sheet { box-shadow: none; margin: 0; width: 210mm; min-height: 297mm; }
+  .print-root { min-height: 0; padding: 0; background: #fff; }
+  .sheet { box-shadow: none; margin: 0; width: auto; min-height: 0; overflow: visible; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .kop-footer { position: fixed; }
+  .sheet-void { position: fixed; }
   .print-toolbar { display: none !important; }
   .sign-area .meterai { border-color: transparent; color: transparent; } /* ruang kosong untuk e-Meterai di PDF */
 }

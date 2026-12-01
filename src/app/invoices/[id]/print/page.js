@@ -30,6 +30,7 @@ export default async function PrintInvoicePage({ params }) {
 
   return (
     <div className="print-root">
+      <style>{'@page { size: A4; margin: 0; }'}</style>
       <PrintToolbar number={inv.number} voided={inv.status === 'VOID'} meterai={meterai && !inv.meteraiSn} />
       <article className={`sheet ${tq ? 'sheet-tq' : 'sheet-ops'}`}>
         {inv.status === 'VOID' && <div className="sheet-void">DIBATALKAN</div>}
