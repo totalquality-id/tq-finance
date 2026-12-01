@@ -120,7 +120,7 @@ export default function ProjectsClient({ data, clients, presenters: presenterLis
             <datalist id="program-list">{programOptions.map((p) => <option key={p} value={p} />)}</datalist>
             <div className="form-grid-3">
               <div className="form-group"><label className="form-label required">Copart</label>
-                <select className="form-select" required value={form.clientId} onChange={(e) => setForm({ ...form, clientId: e.target.value })}><option value="">— Pilih —</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
+                <select className="form-select" required value={form.clientId} onChange={(e) => setForm({ ...form, clientId: e.target.value })}><option value="">Pilih</option>{clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
               </div>
               <div className="form-group"><label className="form-label required">Program</label><input className="form-input" list="program-list" required value={form.standard} onChange={(e) => setForm({ ...form, standard: e.target.value.toUpperCase() })} placeholder="QMS, EMP, AUDIT…" /></div>
               <div className="form-group"><label className="form-label">Presenter</label><PresenterInput value={form.presenters} onChange={(v) => setForm({ ...form, presenters: v })} options={presenterOptions} onOptionsChange={setPresenterOptions} /></div>

@@ -3,7 +3,7 @@
 export const PROGRAM_LIST = [
   ['AUDIT', 'AUDIT', 'Audit Maintenance'],
   ['QMS', 'SYSTEM', 'Quality Management System (ISO 9001)'],
-  ['QMS DMOS', 'SYSTEM', 'Quality Management System — DMOS'],
+  ['QMS DMOS', 'SYSTEM', 'Quality Management System (DMOS)'],
   ['EMP', 'SYSTEM', 'Excellence Management Program'],
   ['EMS', 'SYSTEM', 'Environmental Management System (ISO 14001)'],
   ['IMS', 'SYSTEM', 'Integrated Management System'],

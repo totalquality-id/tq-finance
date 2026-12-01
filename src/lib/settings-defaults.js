@@ -15,12 +15,12 @@ export const SETTING_DEFAULTS = {
     fields: { name: 'Nama perusahaan', address: 'Alamat', city: 'Kota (tempat tanda tangan)', phone: 'Telepon', email: 'Email finance', website: 'Website', npwp: 'NPWP' },
   },
   'invoice.seriesTQ': {
-    label: 'Seri TQ — kop surat, stempel, PPN',
+    label: 'Seri TQ (kop surat, stempel, PPN)',
     value: { bankName: '', bankAccount: '', bankHolder: '', nextNumber: 1 },
     fields: { bankName: 'Bank', bankAccount: 'No. rekening', bankHolder: 'Atas nama', nextNumber: 'Nomor berikutnya' },
   },
   'invoice.seriesOPS': {
-    label: 'Seri Operasional — polos, tanpa PPN',
+    label: 'Seri Operasional (polos, tanpa PPN)',
     value: { bankName: '', bankAccount: '', bankHolder: '', nextNumber: 1 },
     fields: { bankName: 'Bank', bankAccount: 'No. rekening', bankHolder: 'Atas nama', nextNumber: 'Nomor berikutnya' },
   },

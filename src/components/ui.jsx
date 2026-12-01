@@ -106,7 +106,7 @@ export function Field({ field, value, onChange }) {
   if (type === 'select') {
     input = (
       <select {...common} className="form-select" value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
-        {!field.noEmpty && <option value="">— Pilih —</option>}
+        {!field.noEmpty && <option value="">Pilih</option>}
         {options.map((o) => {
           const [v, l] = Array.isArray(o) ? o : typeof o === 'object' ? [o.value, o.label] : [o, labelOf(o)];
           return <option key={v} value={v}>{l}</option>;
@@ -239,7 +239,7 @@ export function Pager({ page, total, limit = 50 }) {
   const to = Math.min(page * limit, total);
   return (
     <nav aria-label="Halaman data" className="pager no-print">
-      <span>Menampilkan {from.toLocaleString('id-ID')}–{to.toLocaleString('id-ID')} dari {total.toLocaleString('id-ID')} data{pages > 1 ? ` · halaman ${page} dari ${pages}` : ''}</span>
+      <span>Menampilkan {from.toLocaleString('id-ID')} sampai {to.toLocaleString('id-ID')} dari {total.toLocaleString('id-ID')} data{pages > 1 ? ` · halaman ${page} dari ${pages}` : ''}</span>
       {pages > 1 && (
         <span className="pager-nav">
           <button className="btn btn-outline btn-sm" disabled={page <= 1} onClick={() => go(page - 1)}>← Sebelumnya</button>

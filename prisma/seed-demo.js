@@ -45,7 +45,7 @@ const termin = async (k, idx, date, dueDate, series = 'TQ') => {
   return createInvoice(user, {
     series, kind: termKind(m.name, idx, list.length), clientId: k.clientId, projectId: k.id, milestoneId: m.id, date, dueDate, reference: k.contractNo ?? undefined,
     taxMode: series === 'TQ' ? 'PPN_INCLUDED' : 'NONE',
-    items: [{ description: `Jasa ${k.name} — ${m.name}`, detail: `Termin ${idx + 1}`, amount: Number(m.amount) }],
+    items: [{ description: `Jasa ${k.name} (${m.name})`, detail: `Termin ${idx + 1}`, amount: Number(m.amount) }],
   });
 };
 const send = (inv, sentAt, sentVia = 'EKSPEDISI') => markSent(user, inv.id, { sentAt, sentVia });
@@ -64,10 +64,10 @@ await addFollowUp(user, au.id, { date: '2026-09-12', channel: 'TELEPON', note: '
 const tr = await termin(k4, 0, '2026-10-05', '2026-10-19', 'OPS'); await send(tr, '2026-10-06', 'WHATSAPP');
 await pay(tr, '2026-10-20');
 
-// Akomodasi (tiket & transportasi konsultan) — seri operasional, format tiket.
+// Akomodasi (tiket & transportasi konsultan), seri operasional, format tiket.
 const tiket = await createInvoice(user, {
-  series: 'OPS', kind: 'TRANSPORTASI', layout: 'TIKET', clientId: c.pjm.id, date: '2026-10-21', dueDate: '2026-11-04', subject: 'Biaya Transportasi — Audit EMS Balikpapan',
-  items: [{ description: 'Budi Santoso', route: 'SUB – BPN', ref: 'KQ7X2M', amount: 1650000 }, { description: 'Budi Santoso', route: 'BPN – SUB', ref: 'KQ7X2N', amount: 1725000 }],
+  series: 'OPS', kind: 'TRANSPORTASI', layout: 'TIKET', clientId: c.pjm.id, date: '2026-10-21', dueDate: '2026-11-04', subject: 'Biaya Transportasi Audit EMS Balikpapan',
+  items: [{ description: 'Budi Santoso', route: 'SUB ke BPN', ref: 'KQ7X2M', amount: 1650000 }, { description: 'Budi Santoso', route: 'BPN ke SUB', ref: 'KQ7X2N', amount: 1725000 }],
 });
 await send(tiket, '2026-10-22', 'EMAIL');
 await createInvoice(user, { series: 'TQ', kind: 'ADD_COST', docType: 'KWITANSI', meterai: true, clientId: c.pas.id, date: '2026-11-02', dueDate: '2026-11-16', taxMode: 'PPN_INCLUDED', items: [{ description: 'Add cost pendampingan tambahan QMS', amount: 20000000 }] });

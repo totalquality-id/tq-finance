@@ -32,7 +32,7 @@ export default function UsersClient({ users }) {
   const reset = async (u) => {
     if (!(await showConfirm(`Reset kata sandi ${u.name}? Sesi aktif akan keluar.`))) return;
     const r = await submit(`/api/users/${u.id}/reset`, { refresh: false });
-    if (r?.temporaryPassword) await showAlert(`Kata sandi sementara: ${r.temporaryPassword} — sampaikan secara langsung dan minta pengguna menggantinya.`, 'Reset berhasil');
+    if (r?.temporaryPassword) await showAlert(`Kata sandi sementara: ${r.temporaryPassword}. Sampaikan secara langsung dan minta pengguna menggantinya.`, 'Reset berhasil');
   };
 
   return (

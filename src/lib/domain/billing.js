@@ -55,7 +55,7 @@ export const normalizeMeteraiSn = (v) => { const s = String(v ?? '').toUpperCase
 export const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 export const EPS = 0.005;
 
-/** Singkatan Copart untuk nomor invoice: huruf/angka kapital 2–6 karakter. */
+/** Singkatan Copart untuk nomor invoice: huruf/angka kapital 2 sampai 6 karakter. */
 export function normalizeShortCode(value) {
   const s = String(value ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   return s.length >= 2 && s.length <= 6 ? s : null;
@@ -103,9 +103,9 @@ export function paymentStatus(total, paid) {
 
 export const AGING_BUCKETS = [
   ['current', 'Belum jatuh tempo'],
-  ['d30', '1–30 hari'],
-  ['d60', '31–60 hari'],
-  ['d90', '61–90 hari'],
+  ['d30', '1 sampai 30 hari'],
+  ['d60', '31 sampai 60 hari'],
+  ['d90', '61 sampai 90 hari'],
   ['over90', '> 90 hari'],
 ];
 
@@ -119,7 +119,7 @@ export function agingBucket(dueDate, asOf) {
 }
 
 /**
- * Tanggal follow up berikutnya untuk invoice terbuka (SOP: 2–3 hari setelah kirim).
+ * Tanggal follow up berikutnya untuk invoice terbuka (SOP: 2 sampai 3 hari setelah kirim).
  * Dasar: follow up terakhir, atau tanggal kirim bila belum pernah. Null bila belum dikirim.
  */
 export function nextFollowUp({ sentAt, lastFollowUp, promiseDate }, days = 3) {

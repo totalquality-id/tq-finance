@@ -1,7 +1,7 @@
-# TQ Finance — Penagihan & Invoicing PT Total Quality Indonesia
+# TQ Finance: Penagihan & Invoicing PT Total Quality Indonesia
 
 Aplikasi penagihan untuk tim finance TQ, mengikuti SOP Penagihan (SOP-CSD-002):
-kontrak dari CCD → invoice & faktur pajak → kirim (ekspedisi/email) → follow up 2–3 hari → pembayaran → laporan pemasukan ke Direktur Utama.
+kontrak dari CCD → invoice & faktur pajak → kirim (ekspedisi/email) → follow up 2 sampai 3 hari → pembayaran → laporan pemasukan ke Direktur Utama.
 Stack sama dengan prohaba-hse: Next.js 16 (App Router, JS), Auth.js v5, Prisma 7 + `@prisma/adapter-pg`, PostgreSQL (Supabase), Node.js 22.
 
 ## Menu

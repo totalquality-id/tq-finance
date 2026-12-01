@@ -26,10 +26,10 @@ export function ItemsEditor({ items, setItems, layout }) {
         <tbody>
           {items.map((it, i) => (
             <tr key={i}>
-              <td><input className="form-input" required value={it.description} onChange={(e) => upd(i, 'description', e.target.value)} placeholder={tiket ? 'Nama penumpang' : 'mis. Jasa Quality Management System — Termin 1/6'} /></td>
+              <td><input className="form-input" required value={it.description} onChange={(e) => upd(i, 'description', e.target.value)} placeholder={tiket ? 'Nama penumpang' : 'mis. Jasa Quality Management System Termin 1/6'} /></td>
               {tiket ? (
                 <>
-                  <td><input className="form-input" value={it.route ?? ''} onChange={(e) => upd(i, 'route', e.target.value)} placeholder="SUB – CGK" /></td>
+                  <td><input className="form-input" value={it.route ?? ''} onChange={(e) => upd(i, 'route', e.target.value)} placeholder="SUB ke CGK" /></td>
                   <td><input className="form-input" value={it.ref ?? ''} onChange={(e) => upd(i, 'ref', e.target.value)} /></td>
                 </>
               ) : (

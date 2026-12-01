@@ -31,18 +31,18 @@ export async function runReminders(now = today()) {
       return {
         type: 'INVOICE_DUE', severity: late ? 'DANGER' : 'WARNING',
         title: `${late ? 'Lewat jatuh tempo' : 'Akan jatuh tempo'}: ${i.number}`,
-        body: `${i.client.name} — sisa ${idr(round2(Number(i.total) - Number(i.paid)))}, jatuh tempo ${iso(i.dueDate)}.`,
+        body: `${i.client.name}, sisa ${idr(round2(Number(i.total) - Number(i.paid)))}, jatuh tempo ${iso(i.dueDate)}.`,
         link: '/invoices?q=' + encodeURIComponent(i.number), dedupeKey: `inv-${i.id}-${late ? 'late' : 'soon'}`, dueDate: i.dueDate,
       };
     }),
     ...follow.map((i) => ({
       type: 'FOLLOW_UP', severity: 'WARNING', title: `Follow up ${i.number}`,
-      body: `${i.client.name} — dikirim ${iso(i.sentAt)}, belum lunas.`,
+      body: `${i.client.name}, dikirim ${iso(i.sentAt)}, belum lunas.`,
       link: '/invoices?q=' + encodeURIComponent(i.number), dedupeKey: `fu-${i.id}-${iso(i.nextFollowUpAt)}`,
     })),
     ...termins.map((m) => ({
       type: 'TERMIN_DUE', severity: m.dueDate < now ? 'WARNING' : 'INFO', title: `Termin siap ditagih: ${m.project.client.name}`,
-      body: `${m.project.name} — ${m.name} ${idr(m.amount)}, rencana ${iso(m.dueDate)}.`,
+      body: `${m.project.name}, ${m.name} ${idr(m.amount)}, rencana ${iso(m.dueDate)}.`,
       link: `/invoices?new=1&projectId=${m.project.id}&milestoneId=${m.id}`, dedupeKey: `termin-${m.id}`,
     })),
   ];

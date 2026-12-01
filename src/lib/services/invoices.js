@@ -142,7 +142,7 @@ async function parse(db, body) {
 
 /**
  * Usulan no. urut per seri: lanjutan dari nomor terbesar yang pernah dipakai, atau
- * "Nomor berikutnya" di Pengaturan bila seri belum pernah dipakai. Hanya usulan — pengguna bebas mengubahnya.
+ * "Nomor berikutnya" di Pengaturan bila seri belum pernah dipakai. Hanya usulan, pengguna bebas mengubahnya.
  */
 export async function suggestedSeqs(db = prisma) {
   const [counters, used] = await Promise.all([
@@ -277,7 +277,7 @@ export async function setMeterai(user, id, body) {
   const inv = await prisma.invoice.findUnique({ where: { id } });
   ensure(inv && inv.status !== 'VOID', 'Invoice tidak ditemukan.', 404);
   const meteraiSn = normalizeMeteraiSn(text(body.meteraiSn, 'No. seri e-Meterai', 40, true));
-  ensure(!meteraiSn || /^[A-Z0-9]{10,30}$/.test(meteraiSn), 'No. seri e-Meterai harus 10–30 huruf/angka.');
+  ensure(!meteraiSn || /^[A-Z0-9]{10,30}$/.test(meteraiSn), 'No. seri e-Meterai harus 10 sampai 30 huruf/angka.');
   const data = { meterai: Boolean(meteraiSn) || bool(body.meterai), meteraiSn };
   if (meteraiSn) ensure(!(await prisma.invoice.findFirst({ where: { meteraiSn, id: { not: id } } })), 'No. seri e-Meterai sudah dipakai di invoice lain.', 409);
   return prisma.$transaction(async (tx) => {

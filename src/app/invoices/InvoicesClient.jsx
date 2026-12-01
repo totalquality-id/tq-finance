@@ -17,7 +17,7 @@ const isOverdue = (r) => ['UNPAID', 'PARTIAL'].includes(r.status) && iso(r.dueDa
 const sisa = (r) => r2(Number(r.total) - Number(r.paid));
 
 function SeriesPicker({ value, onChange, disabled }) {
-  const opts = [['TQ', 'ON — Seri TQ', 'Kop surat & stempel · PPN · rekening PT'], ['OPS', 'OFF — Seri Operasional', 'Polos · tanpa PPN · rekening operasional']];
+  const opts = [['TQ', 'ON (Seri TQ)', 'Kop surat, stempel, PPN, rekening PT'], ['OPS', 'OFF (Seri Operasional)', 'Polos, tanpa PPN, rekening operasional']];
   return (
     <div className="series-picker" role="radiogroup" aria-label="Seri invoice">
       {opts.map(([v, title, desc]) => (
@@ -59,7 +59,7 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
     setTaxMode('PPN_INCLUDED');
     setForm({ series: 'TQ', docType: 'INVOICE', kind: 'TERMIN', layout: 'JASA', clientId: '', projectId: '', milestoneId: '', date: todayIso(), dueDate: iso(addDays(new Date(todayIso()), doc.defaultDueDays)), attn: '', reference: '', subject: '', taxInvoiceNo: '', notes: '', internalNote: '', seq: String(nextSeq[preset.series ?? 'TQ']), meterai: false, ...preset });
   };
-  const termItem = (p, m) => [{ description: `Jasa ${p.standard ?? p.name} — ${m.name}`, detail: `Termin ${m.sequence}/${p._count.milestones}`, amount: Number(m.amount) }];
+  const termItem = (p, m) => [{ description: `Jasa ${p.standard ?? p.name} (${m.name})`, detail: `Termin ${m.sequence}/${p._count.milestones}`, amount: Number(m.amount) }];
   const termPreset = (p, m) => ({ kind: termKind(m.name, m.sequence - 1, p._count.milestones), subject: '' });
 
   // Dibuka dari kontrak / notifikasi: /invoices?new=1&projectId=..&milestoneId=..
@@ -297,7 +297,7 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
           <form onSubmit={savePay}>
             <FormFields values={pay} setValues={setPay} fields={[
               { name: 'date', label: 'Tanggal terima', type: 'date', required: true },
-              { name: 'account', label: 'Masuk ke rekening', type: 'select', options: [['TQ', `ON — ${banks.TQ}`], ['OPS', `OFF — ${banks.OPS}`]], noEmpty: true },
+              { name: 'account', label: 'Masuk ke rekening', type: 'select', options: [['TQ', `ON (${banks.TQ})`], ['OPS', `OFF (${banks.OPS})`]], noEmpty: true },
               { name: 'amount', label: 'Dana diterima', type: 'number', min: 0, step: 'any', required: true },
               { name: 'pph23', label: 'PPh 23 dipotong Copart', type: 'number', min: 0, step: 'any' },
               { name: 'buktiPotongNo', label: 'No. bukti potong' },
@@ -326,7 +326,7 @@ export default function InvoicesClient({ data, page, clients, projects, doc, ban
               { name: 'dueDate', label: 'Jatuh tempo', type: 'date', required: true },
               { name: 'reference', label: 'No. PO / SPK' },
               { name: 'layout', label: 'Format rincian', type: 'select', options: ['JASA', 'TIKET'], noEmpty: true },
-              { name: 'subject', label: 'Judul rincian', placeholder: 'mis. Biaya Transportasi — Audit' },
+              { name: 'subject', label: 'Judul rincian', placeholder: 'mis. Biaya Transportasi Audit' },
               { name: 'taxInvoiceNo', label: 'No. faktur pajak', hidden: (v) => v.series !== 'TQ' },
               { name: 'meterai', label: 'Pakai e-Meterai', type: 'checkbox' },
             ]} />

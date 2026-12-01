@@ -65,7 +65,7 @@ function EntryModal({ entry, row, canEdit, onClose }) {
               <div><dt>Diterima</dt><dd>{idr(entry.paid)}</dd></div>
               {entry.notes && <div style={{ gridColumn: '1 / -1' }}><dt>Keterangan</dt><dd>{entry.notes}</dd></div>}
             </dl>
-            {entry.invoiceId && canEdit && <p className="muted">Sudah diinvoice — ubah atau batalkan lewat invoicenya.</p>}
+            {entry.invoiceId && canEdit && <p className="muted">Sudah diinvoice. Ubah atau batalkan lewat invoicenya.</p>}
             {entry.invoiceId && <div className="row-actions"><Link className="btn btn-primary btn-sm" href={`/invoices?q=${encodeURIComponent(entry.number)}`}>Buka invoice</Link></div>}
           </>
         )}

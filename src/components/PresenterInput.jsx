@@ -15,7 +15,7 @@ export default function PresenterInput({ value, onChange, options, onOptionsChan
   const add = async (raw) => {
     const code = normalizePresenter(raw);
     setText('');
-    if (!code) return raw.trim() && setError('Kode 2–12 huruf/angka, mis. YSF.');
+    if (!code) return raw.trim() && setError('Kode 2 sampai 12 huruf/angka, mis. YSF.');
     setError(null);
     if (!value.includes(code)) onChange([...value, code]);
     if (!options.includes(code)) {

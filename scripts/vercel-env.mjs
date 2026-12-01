@@ -22,7 +22,7 @@ let cronSecret = read(SECRETS, 'CRON_SECRET');
 if (!authSecret || !cronSecret) {
   authSecret ||= randomBytes(32).toString('base64url');
   cronSecret ||= randomBytes(24).toString('base64url');
-  writeFileSync(SECRETS, `# Rahasia produksi Vercel — jangan di-commit.\nAUTH_SECRET="${authSecret}"\nCRON_SECRET="${cronSecret}"\n`);
+  writeFileSync(SECRETS, `# Rahasia produksi Vercel, jangan di-commit.\nAUTH_SECRET="${authSecret}"\nCRON_SECRET="${cronSecret}"\n`);
 }
 const databaseUrl = read('.env.runtime.production.local', 'DATABASE_URL');
 if (!databaseUrl) throw new Error('Jalankan scripts/setup-db.mjs roles terlebih dahulu.');

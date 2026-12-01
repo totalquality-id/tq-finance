@@ -96,8 +96,8 @@ export default async function PrintInvoicePage({ params }) {
         <section className="sheet-bottom">
           <div className="bank">
             <div className="lbl">Pembayaran dapat dilakukan melalui transfer ke rekening</div>
-            <div>{bank.bankName || '—'}</div>
-            <div className="acct">No. {bank.bankAccount || '—'}</div>
+            {bank.bankName && <div>{bank.bankName}</div>}
+            {bank.bankAccount && <div className="acct">No. {bank.bankAccount}</div>}
             <div>{bank.bankHolder}</div>
             {tq && inv.taxInvoiceNo && <div className="faktur">No. faktur pajak: {inv.taxInvoiceNo}</div>}
           </div>

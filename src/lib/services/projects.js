@@ -134,7 +134,7 @@ async function savePresenterCodes(db, codes) {
 export async function createPresenter(user, body) {
   object(body, ['code']);
   const code = normalizePresenter(body.code);
-  ensure(code, 'Kode presenter 2–12 huruf/angka.');
+  ensure(code, 'Kode presenter 2 sampai 12 huruf/angka.');
   const exists = await prisma.presenter.findUnique({ where: { code } });
   if (!exists) {
     await prisma.presenter.create({ data: { code } });

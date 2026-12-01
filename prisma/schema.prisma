@@ -1,5 +1,5 @@
-// TQ Finance — penagihan & invoicing PT. Total Quality Indonesia
-// Database Schema — Prisma + PostgreSQL (lokal: Laragon / produksi: Supabase)
+// TQ Finance, penagihan & invoicing PT. Total Quality Indonesia
+// Database Schema: Prisma + PostgreSQL (lokal: Laragon / produksi: Supabase)
 // Nominal uang memakai Decimal(18,2); tanggal bisnis disimpan sebagai tengah malam UTC.
 
 generator client {
@@ -181,7 +181,7 @@ model Invoice {
   dueDate      DateTime
   attn         String?
   reference    String? // No. PO / SPK Copart
-  subject      String? // judul rincian, mis. Biaya Transportasi — Audit Maintenance
+  subject      String? // judul rincian, mis. Biaya Transportasi Audit Maintenance
   taxInvoiceNo String? // No. faktur pajak
   meterai      Boolean  @default(false) // dibubuhi e-Meterai
   meteraiSn    String?  @unique // No. seri e-Meterai (dari portal e-Meterai)
@@ -221,7 +221,7 @@ model InvoicePayment {
   id            String   @id @default(cuid())
   invoiceId     String
   date          DateTime
-  account       String // TQ | OPS — rekening penerima
+  account       String // TQ | OPS, rekening penerima
   amount        Decimal  @db.Decimal(18, 2) // dana diterima di rekening
   pph23         Decimal  @default(0) @db.Decimal(18, 2) // dipotong Copart
   bankFee       Decimal  @default(0) @db.Decimal(18, 2)
@@ -236,7 +236,7 @@ model InvoicePayment {
   @@index([date])
 }
 
-// Follow up penagihan (SOP: 2–3 hari setelah invoice dikirim).
+// Follow up penagihan (SOP: 2 sampai 3 hari setelah invoice dikirim).
 model InvoiceFollowUp {
   id          String    @id @default(cuid())
   invoiceId   String

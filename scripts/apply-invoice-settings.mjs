@@ -1,7 +1,7 @@
 // Menerapkan pengaturan invoice internal (rekening, penanda tangan, nomor awal,
 // target, stempel & tanda tangan) dari file JSON privat ke database.
 //   node --env-file=<env> scripts/apply-invoice-settings.mjs <path/ke/settings.json>
-// File JSON berisi data internal TQ — simpan di luar repo, jangan di-commit.
+// File JSON berisi data internal TQ, simpan di luar repo, jangan di-commit.
 import { readFileSync } from 'node:fs';
 import { prisma } from '../src/lib/prisma.js';
 import { ASSETS_KEY, SETTING_DEFAULTS, sequenceKey } from '../src/lib/settings-defaults.js';

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TQ FINANCE — PT. Total Quality — design tokens & komponen
+   TQ FINANCE (PT. Total Quality): design tokens & komponen
 
    Satu sistem desain dengan E-HSE Prohaba dan TQ Learning. Warna utama biru
    korporat Total Quality (#173e76) dari logo; kuning logo (#FACC01) hanya
@@ -10,7 +10,7 @@
    ========================================================================== */
 
 :root {
-  /* Biru korporat TQ — warna utama (600) dengan turunan terang dan gelap. */
+  /* Biru korporat TQ, warna utama (600) dengan turunan terang dan gelap. */
   --brand-50: #f0f4f9;
   --brand-100: #e1e8f2;
   --brand-200: #c5cfdd;
@@ -30,7 +30,7 @@
   --accent-500: #2e48e8;
   --accent-600: #1e36c9;
 
-  /* Kuning logo TQ — penanda tipis dan grafik. */
+  /* Kuning logo TQ, penanda tipis dan grafik. */
   --gold-50: #fffbe6;
   --gold-100: #fff3bf;
   --gold-400: #fbd832;
@@ -57,7 +57,7 @@
   --navy-800: var(--brand-800);
   --navy-900: var(--brand-900);
 
-  /* Oranye logo — warna nyata (bukan aksen) untuk peringatan dan grafik. */
+  /* Oranye logo, warna nyata (bukan aksen) untuk peringatan dan grafik. */
   --orange-50: #fef4eb;
   --orange-100: #fde6d3;
   --orange-300: #f8be8f;
@@ -65,7 +65,7 @@
   --orange-500: #f07820;
   --orange-600: #d4650f;
 
-  /* Warna status — hanya untuk makna. */
+  /* Warna status, hanya untuk makna. */
   --green-50: #edf8f1;
   --green-100: #d6f0df;
   --green-200: #ade0bf;
@@ -1279,20 +1279,20 @@ details.card[open] > summary::after { transform: rotate(-135deg) translateY(-3px
   font-family: var(--font-display);
 }
 
-/* 20–28px — SF Pro Display */
+/* 20 sampai 28px, SF Pro Display */
 .page-header-text h1, .login-title, .display-title { letter-spacing: 0.009em; }
 .kpi-value, .kpi-card > h2 { letter-spacing: 0.007em; }
 
-/* 16–19px — SF Pro Text, rapat */
+/* 16 sampai 19px, SF Pro Text, rapat */
 .header-title { letter-spacing: -0.44px; }
 .modal-title, .card > h2:first-child, .card > h3:first-child, .login-desc { letter-spacing: -0.43px; }
 .card-title, .section-title, .empty-state h3, details.card > summary { letter-spacing: -0.31px; }
 
-/* 14–15px */
+/* 14 sampai 15px */
 .nav-item, .form-input, .form-select, .tab, .tabs-bar a, .tabs-bar button, .menu-item, .user-name, .user-menu-name { letter-spacing: -0.2px; }
 .btn, table, .alert, .notice, .card > p, .empty-state p { letter-spacing: -0.15px; }
 
-/* 12–13.5px — hampir tanpa tracking agar tetap terbaca */
+/* 12 sampai 13.5px, hampir tanpa tracking agar tetap terbaca */
 .form-label, .kpi-label, .kpi-card > p:first-child, .muted, .chip, .badge, .btn-sm { letter-spacing: -0.08px; }
 .form-hint, .form-error, .cell-sub, .kpi-trend, .user-role, .user-menu-role, .header-subtitle, .header-date,
 .card-subtitle, .modal-subtitle, .sidebar-logo-sub, .app-footer, .pager, .login-foot, .notif-count { letter-spacing: 0; }
@@ -1430,7 +1430,7 @@ details.card[open] > summary::after { transform: rotate(-135deg) translateY(-3px
 }
 
 /* ==========================================================================
-   E-HSE — komponen tambahan
+   E-HSE: komponen tambahan
    ========================================================================== */
 .detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px 24px; }
 .detail-grid dt { font-size: 12.5px; color: var(--gray-500); font-weight: 500; }
@@ -1476,7 +1476,7 @@ details.card[open] > summary::after { transform: rotate(-135deg) translateY(-3px
 @media (max-width: 768px) { .hide-mobile { display: none !important; } }
 
 /* ==========================================================================
-   TQ FINANCE — tambahan khusus keuangan
+   TQ FINANCE: tambahan khusus keuangan
    ========================================================================== */
 
 .kpi-card .kpi-value { font-size: 22px; }

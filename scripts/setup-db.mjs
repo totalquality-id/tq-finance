@@ -72,8 +72,8 @@ if (phase === 'roles') {
     ALTER ROLE ${MIGRATE} SET search_path TO ${SCHEMA};
     ALTER ROLE ${RUNTIME} SET search_path TO ${SCHEMA};
     COMMIT;`);
-  writeFileSync(MIG_FILE, `# Kredensial migrasi produksi (Supabase ${REF}) — jangan dipakai runtime, jangan di-commit.\nDATABASE_URL="${url(host, MIGRATE, migPw, 5432)}"\nDIRECT_URL="${url(host, MIGRATE, migPw, 5432)}"\n`);
-  writeFileSync(RT_FILE, `# Kredensial runtime produksi (Supabase ${REF}) — dipakai aplikasi & Vercel.\nDATABASE_URL="${url(host, RUNTIME, rtPw, 6543)}"\n`);
+  writeFileSync(MIG_FILE, `# Kredensial migrasi produksi (Supabase ${REF}), jangan dipakai runtime, jangan di-commit.\nDATABASE_URL="${url(host, MIGRATE, migPw, 5432)}"\nDIRECT_URL="${url(host, MIGRATE, migPw, 5432)}"\n`);
+  writeFileSync(RT_FILE, `# Kredensial runtime produksi (Supabase ${REF}), dipakai aplikasi & Vercel.\nDATABASE_URL="${url(host, RUNTIME, rtPw, 6543)}"\n`);
   console.log(`Role ${MIGRATE} & ${RUNTIME} siap (schema ${SCHEMA}, pooler ${host}). Kredensial: ${MIG_FILE}, ${RT_FILE}`);
 } else {
   // Dijalankan sebagai role migrasi (pemilik tabel); Management API berjalan sebagai postgres yang bukan pemilik.

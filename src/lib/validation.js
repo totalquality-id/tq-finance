@@ -59,20 +59,20 @@ export function date(value, name = "Tanggal") {
     Number.isFinite(d.getTime()) && d.toISOString().slice(0, 10) === str,
     name + " tidak valid.",
   );
-  ensure(d.getUTCFullYear() >= 2000 && d.getUTCFullYear() <= 2099, name + " harus di antara tahun 2000–2099.");
+  ensure(d.getUTCFullYear() >= 2000 && d.getUTCFullYear() <= 2099, name + " harus di antara tahun 2000 dan 2099.");
   return d;
 }
 export function month(value) {
   ensure(
     typeof value === "string" && /^(20\d{2})-(0[1-9]|1[0-2])$/.test(value),
-    "Bulan harus YYYY-MM (2000–2099).",
+    "Bulan harus YYYY-MM (2000 sampai 2099).",
   );
   return value;
 }
 export function array(value, name, max = 500) {
   ensure(
     Array.isArray(value) && value.length > 0 && value.length <= max,
-    name + " harus berisi 1–" + max + " item.",
+    name + " harus berisi 1 sampai " + max + " item.",
   );
   return value;
 }
