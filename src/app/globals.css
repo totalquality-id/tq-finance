@@ -1613,15 +1613,17 @@ details.card[open] > summary::after { transform: rotate(-135deg) translateY(-3px
 .sheet-totals div { display: flex; justify-content: space-between; }
 .sheet-totals .grand { border-top: 1pt solid #111; padding-top: 5px; margin-top: 2px; font-weight: 700; font-size: 11pt; }
 .terbilang { margin-top: 8px; font-size: 9.5pt; color: #333; }
-.sheet-bottom { display: grid; grid-template-columns: 1fr 70mm; gap: 20px; margin-top: 18px; align-items: start; }
+.sheet-bottom { display: grid; grid-template-columns: 1fr 84mm; gap: 8mm; margin-top: 18px; align-items: start; }
 .sheet .bank { border: 0.75pt solid #bbb; border-radius: 4px; padding: 10px 12px; font-size: 10pt; }
 .sheet .bank .acct { font-weight: 700; font-size: 11pt; }
 .sheet .bank .faktur { margin-top: 6px; font-size: 9pt; color: #444; }
 .sign { text-align: center; font-size: 10pt; }
 .sign-area { position: relative; height: 30mm; margin: 4px 0; }
-.sign-area .stamp { position: absolute; left: 50%; top: 50%; width: 46mm; transform: translate(-62%, -50%) rotate(-6deg); opacity: 0.85; }
-.sign-area .signature { position: absolute; left: 50%; top: 50%; height: 24mm; transform: translate(-40%, -50%); }
-.sign-area .meterai { position: absolute; left: -6mm; top: 3mm; width: 24mm; height: 24mm; border: 0.75pt dashed #999; display: grid; place-items: center; font-size: 7.5pt; color: #888; }
+/* Tanda tangan tepat di tengah nama. Stempel dan e-Meterai mengikuti jarak di
+   format Excel, bergeser ke kiri dari tanda tangan; stempel lurus di bawah. */
+.sign-area .signature { position: absolute; z-index: 1; left: calc(50% - 14.5mm); top: 4mm; width: 29mm; }
+.sign-area .stamp { position: absolute; left: calc(50% - 41.5mm); top: 15mm; width: 53mm; opacity: 0.9; mix-blend-mode: multiply; }
+.sign-area .meterai { position: absolute; left: calc(50% - 36mm); top: 2.5mm; width: 24mm; height: 24mm; border: 0.75pt dashed #999; display: grid; place-items: center; font-size: 7.5pt; color: #888; }
 .sign .signer { display: inline-block; border-bottom: 0.75pt solid #111; padding: 0 8px 1px; }
 .sheet-note { margin-top: 16px; font-size: 9pt; color: #444; font-style: italic; }
 .kop-footer { position: absolute; left: 0; right: 0; bottom: 0; }
